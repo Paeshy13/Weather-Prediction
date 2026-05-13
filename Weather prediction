@@ -1,0 +1,46 @@
+from datetime import datetime, timedelta
+
+
+def predict_next_7_days(current_temp: float, daily_trend: float = 0.0) -> list[float]:
+    """Predict temperatures for the next 7 days using a simple linear trend."""
+    return [round(current_temp + daily_trend * (day + 1), 1) for day in range(7)]
+
+
+def format_forecast(base_date: datetime, predictions: list[float]) -> str:
+    lines = ["7-Day Temperature Forecast:"]
+    for i, temp in enumerate(predictions, start=1):
+        day = base_date + timedelta(days=i)
+        lines.append(f"{day.strftime('%a %b %d')}: {temp}°")
+    return "\n".join(lines)
+
+
+def main() -> None:
+    print("Temperature Prediction App")
+    print("Enter the current temperature, then optionally add a daily warming/cooling trend.")
+    print("For example, if you expect temperature to rise 1 degree per day, use 1.0.")
+
+    while True:
+        try:
+            current_temp = float(input("Current temperature (°C or °F): ").strip())
+            break
+        except ValueError:
+            print("Please enter a valid numeric temperature.")
+
+    while True:
+        trend_input = input("Expected daily trend (degrees per day, default 0): ").strip()
+        if trend_input == "":
+            daily_trend = 0.0
+            break
+        try:
+            daily_trend = float(trend_input)
+            break
+        except ValueError:
+            print("Please enter a valid numeric trend or press Enter to use 0.")
+
+    predictions = predict_next_7_days(current_temp, daily_trend)
+    forecast_text = format_forecast(datetime.now(), predictions)
+    print("\n" + forecast_text)
+
+
+if __name__ == "__main__":
+    main()
